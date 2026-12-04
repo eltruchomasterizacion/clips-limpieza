@@ -340,11 +340,14 @@ export async function POST(req: NextRequest) {
     const segmentosRaw = String(form.get("segmentos") || "[]");
     const segmentos: SegmentoInput[] = JSON.parse(segmentosRaw);
     const aspecto = String(form.get("aspecto") || "9:16");
-    // En Vercel el render 4K supera el límite de 60 s de la función y se
-    // corta sin terminar: la página renderiza como máximo en 1080p para
-    // que el clip sí se genere a tiempo. En el PC local no hay límite.
-    const calidadPedida = String(form.get("calidad") || "4K");
-    const calidad = esEntornoVercel() && calidadPedida === "4K" ? "1080p" : calidadPedida;
+    // En Vercel el render en 1080p tarda ~70 s y supera el límite de 60 s
+    // de la función, así que se corta sin terminar (medido 2026-12-03: 1080p
+    // 69.7 s, 720p 31 s para un clip de 15 s). La página renderiza como
+    // máximo en 720p para que el clip sí se genere a tiempo. En el PC local
+    // no hay límite: ahí 1080p y 4K funcionan.
+    const calidadPedida = String(form.get("calidad") || "720p");
+    const calidad =
+      esEntornoVercel() && calidadPedida !== "720p" ? "720p" : calidadPedida;
     const velocidad = Math.min(2, Math.max(0.5, Number(form.get("velocidad") || 1)));
     const encuadre = String(form.get("encuadre") || "crop");
     const efecto = String(form.get("efecto") || "normal");

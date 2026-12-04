@@ -287,7 +287,7 @@ export default function EditorStudioPage() {
 
   const [stickers, setStickers] = useState<StickerItem[]>([]);
   const [aspecto, setAspecto] = useState("9:16");
-  const [calidad, setCalidad] = useState("1080p");
+  const [calidad, setCalidad] = useState("720p");
   const [velocidad, setVelocidad] = useState(1);
   const [efecto, setEfecto] = useState("normal");
   const [audioGain, setAudioGain] = useState(1.25);
@@ -2918,7 +2918,7 @@ export default function EditorStudioPage() {
                               : "Pantalla Vertical 9:16"}
                           </p>
                           <p className="text-[11px] text-[#9e9196]">
-                            Todos los cortes se exportan en 4K (2160x3840) a 60fps, con subtítulos reales quemados adentro.
+                            En la web los cortes se exportan en 720p a 60fps (1080p y 4K solo en tu PC), con subtítulos reales quemados adentro.
                           </p>
                         </div>
                       )}
@@ -3393,8 +3393,8 @@ export default function EditorStudioPage() {
                               className={CAMPO}
                             >
                               <option value="4K">4K · 2160p a 60fps (solo en tu PC)</option>
-                              <option value="1080p">1080p a 60fps</option>
-                              <option value="720p">720p a 60fps</option>
+                              <option value="1080p">1080p a 60fps (solo en tu PC)</option>
+                              <option value="720p">720p a 60fps (en la web)</option>
                             </select>
                           </div>
                           <div>
