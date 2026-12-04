@@ -222,7 +222,7 @@ function envolverLineas(
 }
 
 export default function EditorStudioPage() {
-  const [seccion, setSeccion] = useState<Seccion>("directos");
+  const [seccion, setSeccion] = useState<Seccion>("editor");
   const [tabEditor, setTabEditor] = useState<TabEditor>("cortes");
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [hostActual, setHostActual] = useState("localhost");
@@ -295,6 +295,7 @@ export default function EditorStudioPage() {
   const [procesando, setProcesando] = useState(false);
   const [progresoPaso, setProgresoPaso] = useState("");
   const [mensaje, setMensaje] = useState("");
+  const [avisoSubida, setAvisoSubida] = useState("");
   const [clipFinalReciente, setClipFinalReciente] = useState<ClipGuardado | null>(null);
   const [clips, setClips] = useState<ClipGuardado[]>([]);
 
@@ -1672,15 +1673,32 @@ export default function EditorStudioPage() {
     }
   };
 
+  // Si se cancela el selector de archivos, limpiar el aviso de subida.
+  useEffect(() => {
+    const input = fileInputRef.current;
+    if (!input) return;
+    const alCancelar = () => setAvisoSubida("");
+    input.addEventListener("cancel", alCancelar);
+    return () => input.removeEventListener("cancel", alCancelar);
+  }, []);
+
   const manejarSubidaVideo = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      setAvisoSubida("");
+      return;
+    }
     e.target.value = "";
-
-    if (seccion === "videos" || seccion === "directos") {
-      await detectarMomentosEnArchivo(file, "Video Local");
-    } else {
-      cargarVideoEnEditor(file);
+    setAvisoSubida(`⏳ Cargando ${file.name}…`);
+    try {
+      if (seccion === "videos" || seccion === "directos") {
+        await detectarMomentosEnArchivo(file, "Video Local");
+      } else {
+        cargarVideoEnEditor(file);
+      }
+      setAvisoSubida(`✅ ${file.name} cargado.`);
+    } catch {
+      setAvisoSubida(`⚠️ No se pudo cargar ${file.name}. Inténtalo de nuevo.`);
     }
   };
 
@@ -2093,6 +2111,15 @@ export default function EditorStudioPage() {
   );
 
   const duracionTotalCortes = cortes.reduce((acc, c) => acc + Math.max(0, c.fin - c.inicio), 0);
+  // El video cargado en el editor también cuenta en la sesión. No se cuenta
+  // el clip recién renderizado (siempre se llama short-viral-9-16.mp4 y ya
+  // está en `clips`) ni un clip en vivo que ya está en `liveServerLista`.
+  const videoCargadoCuenta =
+    videoFile &&
+    videoFile.name !== "short-viral-9-16.mp4" &&
+    !liveServerLista.some((item) => item.archivo === videoFile.name)
+      ? 1
+      : 0;
   const progresoSegundoActual =
     duracionClipAuto > 0 ? segundosTranscurridosServidor % duracionClipAuto : 0;
 
@@ -2140,7 +2167,7 @@ export default function EditorStudioPage() {
           <div>
             <div className="text-[#9e9196]">Sesión Actual:</div>
             <div className="font-bold text-cyan-400">
-              {liveServerLista.length + clips.length} videos MP4
+              {liveServerLista.length + clips.length + videoCargadoCuenta} videos MP4
             </div>
           </div>
         </div>
@@ -2488,12 +2515,19 @@ export default function EditorStudioPage() {
                           : "🔴 Capturar Pantalla en Vivo"}
                       </button>
 
-                      <button onClick={() => fileInputRef.current?.click()} className={BTN_GRIS}>
+                      <button
+                        onClick={() => {
+                          setAvisoSubida("📂 Elige el video en la ventana que se abrió…");
+                          fileInputRef.current?.click();
+                        }}
+                        className={BTN_GRIS}
+                      >
                         ↑ Subir Video
                       </button>
                     </div>
 
                     {avisoLink && <p className="text-xs font-semibold text-amber-400">{avisoLink}</p>}
+                    {avisoSubida && <p className="text-xs font-semibold text-cyan-400">{avisoSubida}</p>}
                   </div>
 
                   {(resultadoLink?.esEnVivo || liveServerActivo || liveServerLista.length > 0) && (
@@ -2772,10 +2806,17 @@ export default function EditorStudioPage() {
                   <section className={`${CARD} space-y-3 lg:col-span-5`}>
                     <div className="flex items-center justify-between">
                       <h2 className="text-sm font-extrabold">Vista Previa 9:16 (TikTok / Shorts)</h2>
-                      <button onClick={() => fileInputRef.current?.click()} className={BTN_GRIS}>
+                      <button
+                        onClick={() => {
+                          setAvisoSubida("📂 Elige el video en la ventana que se abrió…");
+                          fileInputRef.current?.click();
+                        }}
+                        className={BTN_GRIS}
+                      >
                         ↑ Subir Video
                       </button>
                     </div>
+                    {avisoSubida && <p className="text-xs font-semibold text-cyan-400">{avisoSubida}</p>}
 
                     <div className="relative mx-auto flex aspect-[9/16] w-full max-w-[300px] items-center justify-center overflow-hidden rounded-2xl border-2 border-[#2b1e23] bg-black shadow-2xl">
                       {videoSrc ? (
