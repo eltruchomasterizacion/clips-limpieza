@@ -287,7 +287,7 @@ export default function EditorStudioPage() {
 
   const [stickers, setStickers] = useState<StickerItem[]>([]);
   const [aspecto, setAspecto] = useState("9:16");
-  const [calidad, setCalidad] = useState("4K");
+  const [calidad, setCalidad] = useState("1080p");
   const [velocidad, setVelocidad] = useState(1);
   const [efecto, setEfecto] = useState("normal");
   const [audioGain, setAudioGain] = useState(1.25);
@@ -3392,7 +3392,7 @@ export default function EditorStudioPage() {
                               onChange={(e) => setCalidad(e.target.value)}
                               className={CAMPO}
                             >
-                              <option value="4K">4K · 2160p a 60fps (YouTube y TikTok)</option>
+                              <option value="4K">4K · 2160p a 60fps (solo en tu PC)</option>
                               <option value="1080p">1080p a 60fps</option>
                               <option value="720p">720p a 60fps</option>
                             </select>
